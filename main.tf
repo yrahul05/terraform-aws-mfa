@@ -1,0 +1,119 @@
+#Module      : Labels
+#Description : Terraform module to create consistent naming for multiple names.
+module "labels" {
+  source      = "git::https://github.com/yrahul05/terraform-multicloud-labels.git?ref=v1.0.0"
+  version     = "1.0.0"
+  name        = var.name
+  repository  = var.repository
+  environment = var.environment
+  managedby   = var.managedby
+  label_order = var.label_order
+  extra_tags = {
+    Owner      = "Rahul"
+    CostCenter = "Finance"
+  }
+}
+
+# Purpose     : This resource is used to create an IAM policy with standardized labels for security, compliance, and consistent tagging across AWS accounts.
+resource "aws_iam_policy" "enable_mfa" {
+  name        = var.name
+  path        = var.path
+  description = "Policy to enable MFA "
+  policy      = data.aws_iam_policy_document.enable_mfa.json
+  tags = merge(
+    module.labels.tags,
+    {
+      "Name" = module.labels.id
+    }
+  )
+}
+#tfsec:ignore:aws-iam-no-policy-wildcards
+data "aws_iam_policy_document" "enable_mfa" {
+
+  statement {
+    sid    = "VisualEditor0"
+    effect = "Allow"
+    actions = [
+      "iam:GetPolicyVersion",
+      "iam:GetAccountPasswordPolicy",
+      "iam:ListRoleTags",
+      "iam:ListServerCertificates",
+      "iam:GenerateServiceLastAccessedDetails",
+      "iam:ListServiceSpecificCredentials",
+      "iam:ListSigningCertificates",
+      "iam:ListVirtualMFADevices",
+      "iam:ListSSHPublicKeys",
+      "iam:SimulateCustomPolicy",
+      "iam:SimulatePrincipalPolicy",
+      "iam:ListAttachedRolePolicies",
+      "iam:ListOpenIDConnectProviderTags",
+      "iam:ListSAMLProviderTags",
+      "iam:ListRolePolicies",
+      "iam:GetAccountAuthorizationDetails",
+      "iam:GetCredentialReport",
+      "iam:ListPolicies",
+      "iam:GetServerCertificate",
+      "iam:GetRole",
+      "iam:ListSAMLProviders",
+      "iam:GetPolicy",
+      "iam:GetAccessKeyLastUsed",
+      "iam:ListEntitiesForPolicy",
+      "iam:GetUserPolicy",
+      "iam:ListGroupsForUser",
+      "iam:GetGroupPolicy",
+      "iam:GetOpenIDConnectProvider",
+      "iam:GetRolePolicy",
+      "iam:GetAccountSummary",
+      "iam:GenerateCredentialReport",
+      "iam:GetServiceLastAccessedDetailsWithEntities",
+      "iam:ListPoliciesGrantingServiceAccess",
+      "iam:ListInstanceProfileTags",
+      "iam:ListMFADevices",
+      "iam:GetServiceLastAccessedDetails",
+      "iam:GetGroup",
+      "iam:GetContextKeysForPrincipalPolicy",
+      "iam:GetOrganizationsAccessReport",
+      "iam:GetServiceLinkedRoleDeletionStatus",
+      "iam:ListInstanceProfilesForRole",
+      "iam:GenerateOrganizationsAccessReport",
+      "iam:EnableMFADevice",
+      "iam:ListAttachedUserPolicies",
+      "iam:ListAttachedGroupPolicies",
+      "iam:ListPolicyTags",
+      "iam:GetSAMLProvider",
+      "iam:ListAccessKeys",
+      "iam:GetInstanceProfile",
+      "iam:ListGroupPolicies",
+      "iam:GetSSHPublicKey",
+      "iam:ListRoles",
+      "iam:ListUserPolicies",
+      "iam:ListInstanceProfiles",
+      "iam:GetContextKeysForCustomPolicy",
+      "iam:ListPolicyVersions",
+      "iam:ListOpenIDConnectProviders",
+      "iam:ListServerCertificateTags",
+      "iam:ListAccountAliases",
+      "iam:ListUsers",
+      "iam:GetUser",
+      "iam:ListGroups",
+      "iam:ListMFADeviceTags",
+      "iam:GetLoginProfile",
+      "iam:ListUserTags"
+    ]
+    resources = ["*"]
+  }
+}
+
+# Purpose     : Attaches an IAM policy to an IAM group with consistent labels.
+resource "aws_iam_group_policy_attachment" "assign_force_mfa_policy_to_groups" {
+  count      = length(var.groups)
+  group      = element(var.groups, count.index)
+  policy_arn = aws_iam_policy.enable_mfa.arn
+}
+
+# Purpose     : Attaches an IAM policy to an IAM user with consistent labels.
+resource "aws_iam_user_policy_attachment" "assign_force_mfa_policy_to_users" {
+  count      = length(var.users)
+  user       = element(var.users, count.index)
+  policy_arn = aws_iam_policy.enable_mfa.arn
+}
