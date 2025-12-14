@@ -2,7 +2,6 @@
 #Description : Terraform module to create consistent naming for multiple names.
 module "labels" {
   source      = "git::https://github.com/yrahul05/terraform-multicloud-labels.git?ref=v1.0.0"
-  version     = "1.0.0"
   name        = var.name
   repository  = var.repository
   environment = var.environment
